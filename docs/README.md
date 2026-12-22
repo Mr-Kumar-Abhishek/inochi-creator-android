@@ -11,6 +11,7 @@ Welcome to the developer documentation for **Inochi Creator for Android**, a cle
 | [Agile Sprints & Backlog](agile-sprints.md) | Product backlog, story points, and documented Sprint 1–3 execution runs & retrospectives |
 | [TDD Guide & Traceability](tdd-guide.md) | Red-Green-Refactor workflow and Requirement-to-Test Traceability Matrix (`REQ-*`) |
 | [Fuzz & Mutation Testing](fuzz-and-mutation-testing.md) | `proptest` fuzzing, nightly `cargo-fuzz` targets, `cargo-mutants` workflow, and mutant-killing practices |
+| [Privacy Policy & Data Safety](privacy-policy.md) | Google Play Data Safety disclosure (offline SAF-only, zero collection) |
 
 ## Quick Commands
 

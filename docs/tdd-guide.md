@@ -35,3 +35,4 @@
 | `REQ-HIST-03` | Undo/redo restores `AddNode` and `SetMesh` | `req_hist_03_mesh_and_node_add_remove_undo_redo` | `tdd_suite.rs` |
 | `REQ-CAM-01` | `Camera2D` screen↔world, pan, zoom anchor & clamping | `screen_world_roundtrip`, `zoom_around_point_keeps_world_anchor_and_clamps` | `camera.rs` |
 | `REQ-SHD-01` | `puppet.wgsl` and `overlay.wgsl` pass `naga` validation | `wgsl_shaders_parse_and_validate` | `renderer.rs` |
+| `REQ-PLAY-01..09` | Google Play Console API 36, 16 KB page size, `.aab`, icon, SAF, backup, ProGuard, privacy | `req_play_01`..`req_play_09` | `play_store_policy_tdd.rs` |
