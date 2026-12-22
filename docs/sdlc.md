@@ -33,5 +33,6 @@ flowchart LR
   - `cargo test -p inochi-core` and `cargo test -p inochi-render` pass with zero failures.
   - `cargo check -p inochi-android` passes with zero warnings/errors.
   - Requirement is covered in `docs/tdd-guide.md` traceability matrix.
-  - Both GitHub Actions workflows (`Android APK CI` and `Quality Gates`) pass on `main`.
+  - Both GitHub Actions workflows (`Android APK CI` and `Quality Gates`) pass on `main` with Node 24-compatible actions (no Node 20 deprecation warnings).
+  - Downstream toolchains are pinned via `rust-toolchain.toml` (`stable`) and `.nvmrc` (`24` for `nvm use`).
   - Sprint run log updated in `docs/agile-sprints.md`.

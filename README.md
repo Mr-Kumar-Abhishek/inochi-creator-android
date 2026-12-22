@@ -45,6 +45,8 @@ See [`docs/README.md`](docs/README.md) for:
 - [Fuzz & Mutation Testing Guide](docs/fuzz-and-mutation-testing.md)
 
 ### Android `arm64-v8a` APK (via `cargo-ndk` & Gradle)
+Toolchains are pinned via [`rust-toolchain.toml`](rust-toolchain.toml) (`stable`) and [`.nvmrc`](.nvmrc) (Node `24` for `nvm use`).
+
 ```bash
 rustup target add aarch64-linux-android
 cargo install cargo-ndk
