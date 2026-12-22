@@ -55,8 +55,8 @@ jobs:
       - name: Verify 16 KB ELF page alignment (Play Store requirement)
         run: |
           SO="android/app/src/main/jniLibs/arm64-v8a/libinochi_creator_android.so"
-          readelf -l "$SO"
-          if readelf -l "$SO" | grep "LOAD" | grep -qvE "0x4000|0x10000"; then
+          readelf -lW "$SO"
+          if readelf -lW "$SO" | grep "LOAD" | grep -qvE "0x4000|0x10000"; then
             echo "ERROR: .so LOAD segment is not >= 16 KB aligned!"
             exit 1
           fi
