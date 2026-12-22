@@ -1,0 +1,40 @@
+# Inochi Creator for Android
+
+Clean-room Rust + `wgpu` + `egui` Android port of [Inochi Creator](https://github.com/Inochi2D/inochi-creator) (2D VTuber / puppet rigging & animation editor) with `.inp` / `.inx` file format compatibility.
+
+## Architecture
+
+```
+android/                    # Android Gradle + Kotlin NativeActivity shell (SAF file picker + JNI)
+crates/
+  inochi-core/              # Pure Rust core: .inp/.inx binary format, puppet graph, meshes, params, physics, PSD/PNG import, undo/redo
+  inochi-render/            # wgpu 2D renderer (Vulkan / GLES3) + WGSL Part/Overlay shaders + Camera2D
+  inochi-android/           # winit + android-activity + egui touch-first UI
+```
+
+## Features
+
+- **Inochi2D v0.8.x `.inp` / `.inx` Compatibility**: Reads and writes `TRNSRTS\0` binary containers with JSON puppet graphs, `TEX_SECT` texture blobs, and `EXT_SECT` metadata.
+- **PSD & PNG Import**: Import multi-layer `.psd` files or individual `.png` images into rigged `Part` nodes with auto-generated quad meshes.
+- **Node & Mesh Editing**: Hierarchical node tree (`Node`, `Part`, `Composite`, `Mask`, `MeshGroup`, `SimplePhysics`, `Camera`), grid mesh generator, Bowyer-Watson Delaunay auto-triangulation, and vertex editing.
+- **1D & 2D Parameter Rigging**: Bilinear/linear/nearest/stepped/cubic keypoint interpolation, `DeformStack` accumulation, and `SimplePhysics` pendulum simulation.
+- **Touch-First Mobile UI**: Collapsible drawers, 1-finger edit, 2-finger pinch-zoom & pan, and native Android Storage Access Framework (SAF) file dialogs.
+
+## Building & Testing
+
+### Local Unit Tests (Core & Shader Validation)
+```bash
+cargo test -p inochi-core
+cargo test -p inochi-render
+cargo check -p inochi-android
+```
+
+### Android `arm64-v8a` APK (via `cargo-ndk` & Gradle)
+```bash
+rustup target add aarch64-linux-android
+cargo install cargo-ndk
+cargo ndk -t arm64-v8a --platform 26 -o android/app/src/main/jniLibs build --release -p inochi-android
+cd android && gradle assembleDebug
+```
+
+Pre-built `arm64-v8a` APKs are also produced automatically by GitHub Actions on every push to `main`.

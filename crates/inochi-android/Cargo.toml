@@ -1,0 +1,27 @@
+[package]
+name = "inochi-android"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "inochi_creator_android"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+inochi-core = { path = "../inochi-core" }
+inochi-render = { path = "../inochi-render" }
+wgpu.workspace = true
+egui.workspace = true
+egui-wgpu.workspace = true
+egui-winit.workspace = true
+winit.workspace = true
+glam.workspace = true
+log.workspace = true
+
+[target.'cfg(target_os = "android")'.dependencies]
+android-activity = { version = "0.6", features = ["native-activity"] }
+winit = { version = "0.30", features = ["android-native-activity"] }
+jni = "0.21"
+ndk-context = "0.1"
+android_logger = "0.14"

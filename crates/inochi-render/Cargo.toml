@@ -1,0 +1,16 @@
+[package]
+name = "inochi-render"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+inochi-core = { path = "../inochi-core" }
+wgpu.workspace = true
+glam.workspace = true
+bytemuck.workspace = true
+image.workspace = true
+log.workspace = true
+
+[dev-dependencies]
+naga = { version = "24", features = ["wgsl-in"] }
