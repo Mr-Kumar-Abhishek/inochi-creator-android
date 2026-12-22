@@ -12,3 +12,6 @@ thiserror.workspace = true
 byteorder.workspace = true
 image.workspace = true
 psd.workspace = true
+
+[dev-dependencies]
+proptest = "1.5"

@@ -22,12 +22,27 @@ crates/
 
 ## Building & Testing
 
-### Local Unit Tests (Core & Shader Validation)
+### Local Unit, TDD, Fuzz & Mutation Tests
 ```bash
+# Run unit tests, TDD suite, proptest fuzzers, and mutation-killers
 cargo test -p inochi-core
 cargo test -p inochi-render
 cargo check -p inochi-android
+
+# Extended property-based fuzzing
+PROPTEST_CASES=512 cargo test -p inochi-core --test fuzz_proptest
+
+# Mutation testing (requires: cargo install --locked cargo-mutants)
+cargo mutants -p inochi-core --timeout 60
 ```
+
+### Developer Documentation
+See [`docs/README.md`](docs/README.md) for:
+- [Architecture Guide](docs/architecture.md)
+- [SDLC Process](docs/sdlc.md)
+- [Agile Sprints & Backlog](docs/agile-sprints.md)
+- [TDD Guide & Traceability Matrix](docs/tdd-guide.md)
+- [Fuzz & Mutation Testing Guide](docs/fuzz-and-mutation-testing.md)
 
 ### Android `arm64-v8a` APK (via `cargo-ndk` & Gradle)
 ```bash

@@ -97,4 +97,37 @@ mod tests {
         let back = cam.world_to_screen(world, vp);
         assert!((back - pt).length() < 1e-3);
     }
+
+    #[test]
+    fn zoom_around_point_keeps_world_anchor_and_clamps() {
+        let mut cam = Camera2D::default();
+        let vp = Vec2::new(1000.0, 800.0);
+        let anchor_screen = Vec2::new(720.0, 260.0);
+        let world_before = cam.screen_to_world(anchor_screen, vp);
+        cam.zoom_around_screen_point(2.5, anchor_screen, vp);
+        let world_after = cam.screen_to_world(anchor_screen, vp);
+        assert!((world_after - world_before).length() < 1e-3);
+
+        cam.zoom_around_screen_point(1000.0, anchor_screen, vp);
+        assert_eq!(cam.zoom, 32.0);
+        cam.zoom_around_screen_point(0.0001, anchor_screen, vp);
+        assert_eq!(cam.zoom, 0.05);
+
+        cam.reset();
+        assert_eq!(cam.zoom, 1.0);
+        assert_eq!(cam.position, Vec2::ZERO);
+    }
+
+    #[test]
+    fn pan_and_view_projection_orientation() {
+        let mut cam = Camera2D::default();
+        cam.pan_screen_delta(Vec2::new(40.0, -20.0));
+        assert_eq!(cam.position, Vec2::new(-40.0, 20.0));
+
+        let cam0 = Camera2D::default();
+        let vp = cam0.view_projection(Vec2::new(200.0, 100.0));
+        // Positive Y in world maps downward (negative NDC Y) in Y-down orthographic projection
+        let ndc = vp.project_point3(Vec3::new(0.0, 50.0, 0.0));
+        assert!(ndc.y < 0.0);
+    }
 }

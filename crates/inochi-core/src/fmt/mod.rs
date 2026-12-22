@@ -17,6 +17,8 @@ pub enum FmtError {
     MissingTexSection,
     #[error("invalid texture encoding tag: {0}")]
     InvalidTextureEncoding(u8),
+    #[error("truncated input: declared length exceeds remaining bytes")]
+    TruncatedInput,
     #[error("I/O error: {0}")]
     Io(#[from] std::io::Error),
     #[error("JSON error: {0}")]
@@ -25,8 +27,19 @@ pub enum FmtError {
     Utf8(#[from] std::string::FromUtf8Error),
 }
 
+fn read_checked_vec(cur: &mut Cursor<&[u8]>, len: usize, total_len: usize) -> Result<Vec<u8>, FmtError> {
+    let remaining = total_len.saturating_sub(cur.position() as usize);
+    if len > remaining {
+        return Err(FmtError::TruncatedInput);
+    }
+    let mut buf = vec![0u8; len];
+    cur.read_exact(&mut buf)?;
+    Ok(buf)
+}
+
 /// Reads an Inochi2D `.inp` or `.inx` binary puppet from `bytes`.
 pub fn read_puppet(bytes: &[u8]) -> Result<Puppet, FmtError> {
+    let total_len = bytes.len();
     let mut cur = Cursor::new(bytes);
 
     let mut magic = [0u8; 8];
@@ -36,8 +49,7 @@ pub fn read_puppet(bytes: &[u8]) -> Result<Puppet, FmtError> {
     }
 
     let json_len = cur.read_u32::<BigEndian>()? as usize;
-    let mut json_buf = vec![0u8; json_len];
-    cur.read_exact(&mut json_buf)?;
+    let json_buf = read_checked_vec(&mut cur, json_len, total_len)?;
     let json_str = String::from_utf8(json_buf)?;
     let mut puppet: Puppet = serde_json::from_str(&json_str)?;
 
@@ -48,35 +60,40 @@ pub fn read_puppet(bytes: &[u8]) -> Result<Puppet, FmtError> {
     }
 
     let slot_count = cur.read_u32::<BigEndian>()? as usize;
+    let remaining_after_count = total_len.saturating_sub(cur.position() as usize);
+    if slot_count > remaining_after_count / 5 {
+        return Err(FmtError::TruncatedInput);
+    }
     let mut slots = Vec::with_capacity(slot_count);
     for _ in 0..slot_count {
         let tex_len = cur.read_u32::<BigEndian>()? as usize;
         let enc_byte = cur.read_u8()?;
         let encoding = TextureEncoding::from_u8(enc_byte)
             .ok_or(FmtError::InvalidTextureEncoding(enc_byte))?;
-        let mut data = vec![0u8; tex_len];
-        cur.read_exact(&mut data)?;
+        let data = read_checked_vec(&mut cur, tex_len, total_len)?;
         slots.push(TextureSlot { encoding, data });
     }
     puppet.texture_slots = slots;
 
     // Optional EXT_SECT
-    let remaining = bytes.len().saturating_sub(cur.position() as usize);
+    let remaining = total_len.saturating_sub(cur.position() as usize);
     if remaining >= 8 {
         let mut ext_hdr = [0u8; 8];
         cur.read_exact(&mut ext_hdr)?;
         if &ext_hdr == EXT_SECTION {
             let ext_count = cur.read_u32::<BigEndian>()? as usize;
+            let rem_ext = total_len.saturating_sub(cur.position() as usize);
+            if ext_count > rem_ext / 8 {
+                return Err(FmtError::TruncatedInput);
+            }
             let mut ext_data = Vec::with_capacity(ext_count);
             for _ in 0..ext_count {
                 let name_len = cur.read_u32::<BigEndian>()? as usize;
-                let mut name_buf = vec![0u8; name_len];
-                cur.read_exact(&mut name_buf)?;
+                let name_buf = read_checked_vec(&mut cur, name_len, total_len)?;
                 let name = String::from_utf8(name_buf)?;
 
                 let data_len = cur.read_u32::<BigEndian>()? as usize;
-                let mut data = vec![0u8; data_len];
-                cur.read_exact(&mut data)?;
+                let data = read_checked_vec(&mut cur, data_len, total_len)?;
                 ext_data.push((name, data));
             }
             puppet.ext_data = ext_data;

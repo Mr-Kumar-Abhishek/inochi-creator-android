@@ -1,0 +1,8 @@
+# cargo-mutants configuration for Inochi Creator Android
+timeout_multiplier = 3.0
+minimum_test_timeout = 30
+exclude_globs = [
+    "crates/inochi-android/**",
+    "fuzz/**",
+    "android/**",
+]

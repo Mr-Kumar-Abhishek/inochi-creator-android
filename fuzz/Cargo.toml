@@ -1,0 +1,28 @@
+[package]
+name = "inochi-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2021"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+inochi-core = { path = "../crates/inochi-core" }
+glam = "0.29"
+
+[[bin]]
+name = "fuzz_inp_parser"
+path = "fuzz_targets/fuzz_inp_parser.rs"
+doc = false
+
+[[bin]]
+name = "fuzz_psd_import"
+path = "fuzz_targets/fuzz_psd_import.rs"
+doc = false
+
+[[bin]]
+name = "fuzz_delaunay_mesh"
+path = "fuzz_targets/fuzz_delaunay_mesh.rs"
+doc = false
