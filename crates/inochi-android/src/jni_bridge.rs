@@ -117,7 +117,7 @@ pub fn request_save_file(_suggested_name: &str, _mime_type: &str, _data: &[u8]) 
 #[cfg(target_os = "android")]
 #[no_mangle]
 pub extern "system" fn Java_com_inochi_creator_InochiActivity_nativeOnFileOpened(
-    mut env: jni::objects::JNIEnv,
+    mut env: jni::JNIEnv,
     _this: jni::objects::JObject,
     request_code: jni::sys::jint,
     name: jni::objects::JString,
@@ -144,7 +144,7 @@ pub extern "system" fn Java_com_inochi_creator_InochiActivity_nativeOnFileOpened
 #[cfg(target_os = "android")]
 #[no_mangle]
 pub extern "system" fn Java_com_inochi_creator_InochiActivity_nativeOnFileSaved(
-    mut env: jni::objects::JNIEnv,
+    mut env: jni::JNIEnv,
     _this: jni::objects::JObject,
     ok: jni::sys::jboolean,
     message: jni::objects::JString,

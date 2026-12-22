@@ -117,14 +117,50 @@ fn kill_action_stack_empty_and_mesh_undo_mutants() {
         before: before_mesh.clone(),
         after: after_mesh.clone(),
     });
+    assert!(stack.can_undo());
     assert!(stack.undo(&mut puppet));
     if let NodeKind::Part(p) = &puppet.nodes.find(2).unwrap().kind {
         assert_eq!(p.mesh, before_mesh);
     }
+    assert!(stack.can_redo());
     assert!(stack.redo(&mut puppet));
     if let NodeKind::Part(p) = &puppet.nodes.find(2).unwrap().kind {
         assert_eq!(p.mesh, after_mesh);
     }
+
+    // Test MeshGroup SetMesh undo/redo
+    let mg_before = MeshData::quad(10.0, 10.0);
+    let mg_after = MeshData::quad(30.0, 30.0);
+    puppet.nodes.children.push(Node::new(
+        50,
+        "MG",
+        NodeKind::MeshGroup {
+            mesh: mg_after.clone(),
+        },
+    ));
+    stack.push(UndoAction::SetMesh {
+        node_id: 50,
+        before: mg_before.clone(),
+        after: mg_after.clone(),
+    });
+    assert!(stack.undo(&mut puppet));
+    if let NodeKind::MeshGroup { mesh } = &puppet.nodes.find(50).unwrap().kind {
+        assert_eq!(mesh, &mg_before);
+    }
+
+    // Verify clear() empties both stacks
+    stack.clear();
+    assert!(!stack.can_undo());
+    assert!(!stack.can_redo());
+}
+
+#[test]
+fn kill_parameter_degenerate_span_mutants() {
+    let mut p = Parameter::new_2d(1, "ZeroSpan", Vec2::new(5.0, 5.0), Vec2::new(5.0, 10.0), Vec2::new(5.0, 5.0));
+    p.value = Vec2::new(5.0, 7.5);
+    let norm = p.normalized_value();
+    assert_eq!(norm.x, 0.0);
+    assert!((norm.y - 0.5).abs() < 1e-5);
 }
 
 #[test]
